@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>SpamBlock SA</title>
+  <title>SpamBlockSA</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <header>My protection</header>
+  <header>SpamBlockSA</header>
 
   <div id="page-protect" class="page active">
     <div class="shield-box">
@@ -54,11 +54,38 @@
         <button class="btn-sm" style="background:#E05263; color:#fff;" onclick="previewOverlay()">Preview Alert</button>
       </div>
     </div>
+    <div class="card" id="fishy-card" style="border-color:rgba(227,164,25,0.45);">
+      <div class="row" style="margin-bottom:6px;"><span style="font-weight:700; color:var(--marigold);">⚠️ Fishy Number Suggestions</span><button class="btn-sm" style="background:rgba(227,164,25,0.18); color:var(--marigold);" onclick="flagFishyCaller('0127679999')">Test Review</button></div>
+      <div id="fishy-list" style="font-size:0.84rem; color:var(--muted);">No suspicious unknown callers flagged yet.</div>
+    </div>
     <div class="card">
-      <div style="font-weight:700; margin-bottom:8px;">Caller ID Display Style</div>
-      <div class="pill-toggle" style="margin:0;">
-        <button id="cid-popup" class="active" onclick="setCidStyle('popup')">Classic Popup</button>
-        <button id="cid-full" onclick="setCidStyle('full')">Full Screen</button>
+      <div style="font-weight:700; margin-bottom:10px;">Caller ID Display Style</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+        <div id="cid-full" onclick="setCidStyle('full')" style="background:#171928; border:2px solid #3B4060; border-radius:14px; padding:12px 8px; text-align:center; cursor:pointer; transition:0.2s;">
+          <svg viewBox="0 0 80 130" width="64" height="104" style="margin:0 auto 8px; display:block;">
+            <rect x="6" y="2" width="68" height="126" rx="12" fill="#1F2235" stroke="#4B527A" stroke-width="3"/>
+            <rect x="9" y="6" width="62" height="118" rx="9" fill="url(#fsGrad)"/>
+            <defs><linearGradient id="fsGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E3A419"/><stop offset="65%" stop-color="#282C44"/><stop offset="100%" stop-color="#171928"/></linearGradient></defs>
+            <circle cx="40" cy="34" r="11" fill="#1F2235" opacity="0.85"/>
+            <rect x="22" y="51" width="36" height="5" rx="2.5" fill="#F4F5F8"/>
+            <rect x="27" y="60" width="26" height="4" rx="2" fill="#F4F5F8" opacity="0.7"/>
+            <circle cx="26" cy="105" r="7" fill="#22C55E"/><circle cx="54" cy="105" r="7" fill="#E05263"/>
+          </svg>
+          <div style="font-size:0.82rem; font-weight:700;">Full Screen</div>
+          <div style="font-size:0.68rem; color:var(--muted);">Recommended</div>
+        </div>
+        <div id="cid-popup" onclick="setCidStyle('popup')" style="background:#171928; border:2px solid var(--marigold); border-radius:14px; padding:12px 8px; text-align:center; cursor:pointer; transition:0.2s;">
+          <svg viewBox="0 0 80 130" width="64" height="104" style="margin:0 auto 8px; display:block;">
+            <rect x="6" y="2" width="68" height="126" rx="12" fill="#1F2235" stroke="#4B527A" stroke-width="3"/>
+            <rect x="9" y="6" width="62" height="118" rx="9" fill="#141624"/>
+            <rect x="13" y="46" width="54" height="32" rx="6" fill="#E3A419"/>
+            <circle cx="24" cy="62" r="6" fill="#1F2235"/>
+            <rect x="34" y="56" width="26" height="4.5" rx="2" fill="#1F2235"/>
+            <rect x="34" y="64" width="18" height="3.5" rx="1.5" fill="#1F2235" opacity="0.75"/>
+          </svg>
+          <div style="font-size:0.82rem; font-weight:700;">Classic Popup</div>
+          <div style="font-size:0.68rem; color:var(--muted);">Floating card</div>
+        </div>
       </div>
       <label class="row" style="font-size:0.85rem; margin-top:8px; padding-bottom:0;">
         <span>After-call quick block summary</span>
@@ -84,7 +111,26 @@
   <div id="page-safe" class="page">
     <div class="card">
       <div style="font-weight:700; margin-bottom:4px;">SA Government & Essential Safe List</div>
-      <div class="sub" style="margin-bottom:0;">Always allowed to ring through</div>
+      <div class="sub" style="margin-bottom:10px;">Always allowed to ring through (<span id="safe-total">0</span> protected • Unlimited)</div>
+      <input type="text" id="safe-search" placeholder="Search department or number (e.g. SARS, 012)..." oninput="renderLists()" style="margin-bottom:0;" />
+    </div>
+        <div id="safe-groups" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;"></div>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <span style="font-weight:700;" id="add-safe-title">+ Add to Safe List</span>
+        <button class="btn-sm" style="background:rgba(227,164,25,0.18); color:var(--marigold);" onclick="pickPhoneContact()">📇 Pick Contact</button>
+      </div>
+      <input type="text" id="safe-num" placeholder="e.g. 011 855 1674" />
+      <input type="text" id="safe-name" placeholder="Name (e.g. Daxina Primary / Mom)" />
+      <select id="safe-cat">
+        <option value="Government">Government</option>
+        <option value="Trusted Companies">Trusted Companies</option>
+        <option value="Work">Work</option>
+        <option value="Family and Friends">Family and Friends</option>
+        <option value="Relatives">Relatives</option>
+        <option value="Miscellaneous">Miscellaneous</option>
+      </select>
+      <button class="btn btn-gold" onclick="addCustomSafe()">Allow Always (Add to Group)</button>
     </div>
     <div id="safelist-items"></div>
     <div class="card row" style="gap:10px;">
