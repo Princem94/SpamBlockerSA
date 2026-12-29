@@ -116,12 +116,22 @@
     </div>
         <div id="safe-groups" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;"></div>
     <div class="card">
-      <div class="row" style="margin-bottom:8px;">
-        <span style="font-weight:700;" id="add-safe-title">+ Add to Safe List</span>
-        <button class="btn-sm" style="background:rgba(227,164,25,0.18); color:var(--marigold);" onclick="pickPhoneContact()">📇 Pick Contact</button>
+      <div class="row" style="margin-bottom:10px; gap:6px; align-items:flex-start;">
+        <div style="flex:1;">
+          <div style="font-weight:700; font-size:0.95rem;" id="add-safe-title">+ Add Contact</div>
+          <div style="font-size:0.74rem; color:var(--muted);">(Add your contacts to safe list)</div>
+        </div>
+        <button class="btn-sm" style="background:rgba(227,164,25,0.18); color:var(--marigold);" onclick="pickPhoneContact()">📇 Pick 1</button>
+        <button class="btn-sm" style="background:rgba(227,164,25,0.28); color:var(--marigold);" onclick="openMultiPicker()">👥 Multiple</button>
       </div>
-      <input type="text" id="safe-num" placeholder="e.g. 011 855 1674" />
-      <input type="text" id="safe-name" placeholder="Name (e.g. Daxina Primary / Mom)" />
+      <input type="text" id="safe-name" placeholder="Name (e.g. Mom / Daxina Primary)" />
+      <input type="text" id="safe-num" placeholder="Number (e.g. 011 855 1674)" />
+      <div id="multi-picker-box" style="display:none; background:#171928; border:1px solid #E3A419; border-radius:10px; padding:10px; margin-bottom:10px;">
+        <div class="row" style="margin-bottom:6px;"><span style="font-weight:700; font-size:0.82rem; color:var(--marigold);">Select Contacts for Group</span><button class="btn-sm" onclick="document.getElementById('multi-picker-box').style.display='none'">✕</button></div>
+        <input type="text" id="multi-filter" placeholder="Search name..." oninput="filterMultiContacts()" style="margin-bottom:6px; padding:8px;" />
+        <div id="multi-contact-list" style="max-height:190px; overflow-y:auto; font-size:0.84rem;"></div>
+        <button class="btn btn-gold" style="margin-top:8px; padding:9px;" onclick="saveMultiContacts()">Add Selected to Group</button>
+      </div>
       <select id="safe-cat">
         <option value="Government">Government</option>
         <option value="Trusted Companies">Trusted Companies</option>

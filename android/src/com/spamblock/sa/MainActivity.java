@@ -1,13 +1,16 @@
 package com.spamblock.sa;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.role.RoleManager;
 import android.content.*;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
-import android.net.Uri;
 import android.os.*;
 import android.provider.ContactsContract;
 import android.webkit.*;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -21,19 +24,11 @@ public class MainActivity extends Activity {
         ws.setDomStorageEnabled(true);
         ws.setAllowFileAccess(true);
         webView.addJavascriptInterface(new Bridge(this), "AndroidBridge");
-        webView.setWebViewClient(new WebViewClient() {
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                SharedPreferences p = getSharedPreferences("SpamBlockPrefs", MODE_PRIVATE);
-                String fishy = p.getString("last_fishy", "");
-                if (!fishy.isEmpty()) {
-                    view.evaluateJavascript("if(window.flagFishyCaller) flagFishyCaller('" + fishy + "');", null);
-                    p.edit().remove("last_fishy").apply();
-                }
-            }
-        });
         setContentView(webView);
         webView.loadUrl("file:///android_asset/www/index.html");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, 303);
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             RoleManager rm = (RoleManager) getSystemService(Context.ROLE_SERVICE);
             if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) && !rm.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) {
@@ -47,12 +42,11 @@ public class MainActivity extends Activity {
         super.onActivityResult(req, res, data);
         if (req == 202 && res == RESULT_OK && data != null && data.getData() != null) {
             try (Cursor c = getContentResolver().query(data.getData(),
-                    new String[]{ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER},
-                    null, null, null)) {
+                    new String[]{ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER}, null, null, null)) {
                 if (c != null && c.moveToFirst()) {
-                    String name = c.getString(0).replace("'", "\\'");
-                    String num = c.getString(1).replace("'", "\\'");
-                    webView.evaluateJavascript("if(window.onContactPicked) onContactPicked('" + name + "','" + num + "');", null);
+                    String name = c.getString(0).replace("\\", "\\\\").replace("'", "\\'");
+                    String num = c.getString(1).replace("\\", "\\\\").replace("'", "\\'");
+                    webView.post(() -> webView.evaluateJavascript("if(window.onContactPicked) onContactPicked('" + name + "','" + num + "');", null));
                 }
             } catch (Exception ignored) {}
         }
@@ -70,12 +64,31 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void pickContact() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, 303);
+                return;
+            }
             startActivityForResult(new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI), 202);
         }
 
         @JavascriptInterface
-        public String getLastBlocked() {
-            return ctx.getSharedPreferences("SpamBlockPrefs", MODE_PRIVATE).getString("last_blocked", "");
+        public String getAllContacts() {
+            JSONArray arr = new JSONArray();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, 303);
+                return "[]";
+            }
+            try (Cursor c = getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    new String[]{ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER},
+                    null, null, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC")) {
+                while (c != null && c.moveToNext()) {
+                    JSONObject o = new JSONObject();
+                    o.put("name", c.getString(0));
+                    o.put("num", c.getString(1));
+                    arr.put(o);
+                }
+            } catch (Exception ignored) {}
+            return arr.toString();
         }
     }
 }

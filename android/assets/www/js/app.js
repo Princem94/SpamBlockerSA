@@ -267,7 +267,7 @@ const SAFE_GROUPS = [
 function selectSafeGroup(grp) {
   activeSafeGroup = (activeSafeGroup === grp) ? 'All' : grp;
   if (activeSafeGroup !== 'All') document.getElementById('safe-cat').value = activeSafeGroup;
-  document.getElementById('add-safe-title').innerText = activeSafeGroup === 'All' ? '+ Add to Safe List' : '+ Add to ' + activeSafeGroup;
+  
   renderLists();
 }
 
@@ -352,3 +352,39 @@ renderLists = function() {
   renderFishy();
 };
 window.addEventListener('load', () => { syncToAndroid(); renderFishy(); });
+
+let allPhoneContacts = [];
+function openMultiPicker() {
+  const box = document.getElementById('multi-picker-box');
+  box.style.display = 'block';
+  if (window.AndroidBridge && window.AndroidBridge.getAllContacts) {
+    try { allPhoneContacts = JSON.parse(window.AndroidBridge.getAllContacts()); } catch(e) { allPhoneContacts = []; }
+  }
+  filterMultiContacts();
+}
+function filterMultiContacts() {
+  const q = (document.getElementById('multi-filter')?.value || '').toLowerCase();
+  const list = document.getElementById('multi-contact-list');
+  const shown = allPhoneContacts.filter(c => c.name.toLowerCase().includes(q) || c.num.includes(q)).slice(0, 80);
+  list.innerHTML = !shown.length ? '<div style="color:var(--muted);padding:8px;">Grant Contacts permission when prompted, then tap Multiple again.</div>' :
+    shown.map(c => `<label style="display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,0.06);"><input type="checkbox" class="mc-chk" data-name="${c.name.replace(/"/g,'')}" data-num="${c.num}" style="width:auto;margin:0;" /><div><div style="font-weight:700;">${c.name}</div><div style="font-size:0.75rem;color:var(--muted);">${c.num}</div></div></label>`).join('');
+}
+function saveMultiContacts() {
+  const dept = document.getElementById('safe-cat').value;
+  state.customSafe = state.customSafe || {};
+  document.querySelectorAll('.mc-chk:checked').forEach(el => {
+    const num = normalizeSA(el.dataset.num);
+    if (num) { state.customSafe[num] = { name: el.dataset.name, dept }; delete state.customSpam[num]; }
+  });
+  document.getElementById('multi-picker-box').style.display = 'none';
+  saveState(); syncToAndroid(); renderLists();
+}
+
+const _prevRenderListsV14 = renderLists;
+renderLists = function() {
+  _prevRenderListsV14();
+  const allSpam = Object.assign({}, saDB.exact_spam || {}, state.customSpam || {});
+  const blBox = document.getElementById('blacklist-items');
+  if (blBox) blBox.innerHTML = Object.entries(allSpam).map(([num, v]) =>
+    `<div class="card row"><div><div style="font-weight:700;">${v.name || 'Blocked Caller'}</div><div style="font-size:0.8rem;color:var(--muted);">${num} • ${v.cat || 'Spam'}</div></div>${state.customSpam && state.customSpam[num] ? `<button class="btn btn-danger" style="width:auto;padding:6px 12px;" onclick="removeCustomSpam('${num}')">Remove</button>` : `<span style="font-size:0.74rem;background:#1F2235;color:#E3A419;padding:4px 10px;border-radius:12px;">Blocked DB</span>`}</div>`).join('');
+};
