@@ -482,3 +482,64 @@ window.setDisplayStyle = function(mode) {
 window.addEventListener('DOMContentLoaded', () => {
   setDisplayStyle(state.displayStyle === 'popup' ? 'popup' : 'fullscreen');
 });
+
+
+// === V1.8.2 EXACT ANDROIDBRIDGE SYNC ===
+(function() {
+  const normZa = (n) => {
+    const d = String(n || '').replace(/[^0-9+]/g, '');
+    if (d.startsWith('0027')) return '+27' + d.slice(4);
+    if (d.startsWith('27') && d.length >= 11) return '+' + d;
+    if (d.startsWith('0') && d.length === 10) return '+27' + d.slice(1);
+    return d;
+  };
+  const origSave = window.saveState;
+  window.saveState = function() {
+    if (typeof origSave === 'function') origSave.apply(this, arguments);
+    try {
+      const s = window.state || JSON.parse(localStorage.getItem('spamblock_sa_v1') || '{}');
+      s.cidStyle = 'full';
+      s.displayStyle = 'fullscreen';
+      localStorage.setItem('spamblock_sa_v1', JSON.stringify(s));
+      const safeArr = (s.safelist || s.safeList || []).map(x => normZa(typeof x === 'string' ? x : (x.num || x.number || ''))).filter(Boolean);
+      const spamArr = (s.blacklist || []).map(x => normZa(typeof x === 'string' ? x : (x.num || x.number || ''))).filter(Boolean);
+      if (window.AndroidBridge && typeof AndroidBridge.syncLists === 'function') {
+        AndroidBridge.syncLists(JSON.stringify(safeArr), JSON.stringify(spamArr), JSON.stringify(s.rules || {}));
+      }
+    } catch (e) { console.error('AndroidBridge sync error:', e); }
+  };
+  window.addEventListener('DOMContentLoaded', () => {
+    if (typeof window.setCidStyle === 'function') window.setCidStyle('full');
+    if (typeof window.saveState === 'function') window.saveState();
+  });
+})();
+
+// === V1.8.2 EXACT ANDROIDBRIDGE SYNC ===
+(function() {
+  const normZa = (n) => {
+    const d = String(n || '').replace(/[^0-9+]/g, '');
+    if (d.startsWith('0027')) return '+27' + d.slice(4);
+    if (d.startsWith('27') && d.length >= 11) return '+' + d;
+    if (d.startsWith('0') && d.length === 10) return '+27' + d.slice(1);
+    return d;
+  };
+  const origSave = window.saveState;
+  window.saveState = function() {
+    if (typeof origSave === 'function') origSave.apply(this, arguments);
+    try {
+      const s = window.state || JSON.parse(localStorage.getItem('spamblock_sa_v1') || '{}');
+      s.cidStyle = 'full';
+      s.displayStyle = 'fullscreen';
+      localStorage.setItem('spamblock_sa_v1', JSON.stringify(s));
+      const safeArr = (s.safelist || s.safeList || []).map(x => normZa(typeof x === 'string' ? x : (x.num || x.number || ''))).filter(Boolean);
+      const spamArr = (s.blacklist || []).map(x => normZa(typeof x === 'string' ? x : (x.num || x.number || ''))).filter(Boolean);
+      if (window.AndroidBridge && typeof AndroidBridge.syncLists === 'function') {
+        AndroidBridge.syncLists(JSON.stringify(safeArr), JSON.stringify(spamArr), JSON.stringify(s.rules || {}));
+      }
+    } catch (e) { console.error('AndroidBridge sync error:', e); }
+  };
+  window.addEventListener('DOMContentLoaded', () => {
+    if (typeof window.setCidStyle === 'function') window.setCidStyle('full');
+    if (typeof window.saveState === 'function') window.saveState();
+  });
+})();
