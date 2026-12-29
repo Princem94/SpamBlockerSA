@@ -43,6 +43,7 @@ public class CallReceiver extends BroadcastReceiver {
             if (block && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 TelecomManager tm = (TelecomManager) ctx.getSystemService(Context.TELECOM_SERVICE);
                 if (tm != null) tm.endCall();
+                Intent al = new Intent(ctx, SpamAlertActivity.class); al.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); al.putExtra("num", num); al.putExtra("reason", reason); try { ctx.startActivity(al); } catch (Exception ignored) {}
                 p.edit().putString("last_blocked", num + "|" + reason).putInt("blocked_count", p.getInt("blocked_count", 0) + 1).apply();
             }
         } catch (Exception ignored) {}

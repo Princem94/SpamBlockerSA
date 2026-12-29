@@ -464,3 +464,21 @@ syncToAndroid();
     if (typeof renderLists === 'function') renderLists();
   });
 })();
+
+window.setDisplayStyle = function(mode) {
+  state.displayStyle = mode || 'fullscreen';
+  document.querySelectorAll('.style-card').forEach(el => el.classList.remove('active'));
+  const target = document.getElementById('card-' + state.displayStyle) || document.querySelectorAll('.style-card')[state.displayStyle === 'popup' ? 1 : 0];
+  if (target) {
+    target.classList.add('active');
+    target.style.borderColor = '#E3A419';
+  }
+  document.querySelectorAll('.style-card').forEach(el => {
+    if (el !== target) el.style.borderColor = 'rgba(255,255,255,0.08)';
+  });
+  if (typeof saveState === 'function') saveState();
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+  setDisplayStyle(state.displayStyle === 'popup' ? 'popup' : 'fullscreen');
+});
