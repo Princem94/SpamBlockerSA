@@ -1,0 +1,47 @@
+:root { --noctis: #1F2235; --card: #282C44; --marigold: #E3A419; --text: #F4F5F8; --muted: #9BA1B9; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+body { background: var(--noctis); color: var(--text); padding-bottom: 75px; }
+header { text-align: center; padding: 18px; font-weight: 700; font-size: 1.1rem; }
+.shield-box { text-align: center; padding: 16px; }
+.shield { width: 76px; height: 76px; margin: 0 auto 12px; background: var(--marigold);
+  border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%; display: flex; align-items: center;
+  justify-content: center; color: var(--noctis); font-size: 2rem; font-weight: 900; }
+.level-title { font-size: 1.15rem; margin-bottom: 4px; }
+.level-title span { color: var(--marigold); font-weight: 700; }
+.sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }
+.pill-toggle { display: flex; background: var(--card); border-radius: 30px; padding: 4px; margin: 0 20px; }
+.pill-toggle button { flex: 1; border: none; background: transparent; color: var(--text);
+  padding: 10px; border-radius: 26px; font-weight: 600; cursor: pointer; }
+.pill-toggle button.active { background: var(--marigold); color: var(--noctis); }
+.alert-bar { background: var(--card); margin: 16px 20px; padding: 12px 16px; border-radius: 14px;
+  display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--marigold); }
+.btn-sm { background: var(--marigold); color: var(--noctis); border: none; padding: 6px 14px;
+  border-radius: 16px; font-weight: 700; font-size: 0.8rem; }
+.card { background: var(--card); margin: 12px 20px; padding: 16px; border-radius: 16px; }
+.row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; }
+input[type="text"] { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #3B4060;
+  background: var(--noctis); color: var(--text); margin-bottom: 10px; }
+.nav { position: fixed; bottom: 0; width: 100%; background: #171928; display: flex;
+  border-top: 1px solid #2E334D; padding: 10px 0; }
+.nav button { flex: 1; background: none; border: none; color: var(--muted); font-size: 0.8rem; }
+.nav button.active { color: var(--marigold); font-weight: 700; }
+.page { display: none; } .page.active { display: block; }
+.shield { background: none !important; width: 78px; height: 78px; filter: drop-shadow(0 6px 16px rgba(227,164,25,0.35)); }
+.card { margin: 10px 16px; padding: 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
+.pill-toggle { margin: 0 16px; }
+.alert-bar { margin: 12px 16px; padding: 10px 14px; }
+button { transition: transform 0.12s ease, opacity 0.15s; cursor: pointer; }
+button:active { transform: scale(0.96); }
+/* Custom Marigold Sliding Switch */
+input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 42px; height: 24px;
+  background: #171928; border-radius: 20px; position: relative; border: 1px solid #3B4060; transition: 0.25s; }
+input[type="checkbox"]::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%;
+  background: #9BA1B9; top: 2px; left: 2px; transition: 0.25s; }
+input[type="checkbox"]:checked { background: var(--marigold); border-color: var(--marigold); }
+input[type="checkbox"]:checked::after { background: var(--noctis); transform: translateX(18px); }
+/* Green Update Bottom Sheet */
+.modal-bg { position: fixed; inset: 0; background: rgba(12,14,24,0.78); display: none; align-items: flex-end; z-index: 99; }
+.modal-bg.show { display: flex; }
+.sheet { width: 100%; background: #23273D; border-radius: 24px 24px 0 0; padding: 28px 20px 36px; text-align: center;
+  border-top: 1px solid rgba(255,255,255,0.08); animation: slideUp 0.25s ease-out; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }

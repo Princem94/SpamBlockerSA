@@ -1,0 +1,77 @@
+{
+  "version": "2026.12.29",
+  "high_risk_prefixes": [
+    {
+      "prefix": "+2787",
+      "tag": "SA VoIP Call Center"
+    },
+    {
+      "prefix": "+27860",
+      "tag": "Share-Call Marketing"
+    },
+    {
+      "prefix": "+2710",
+      "tag": "JHB VoIP / Debt Collector"
+    }
+  ],
+  "known_numbers": {
+    "+27112858000": {
+      "name": "RCS Group Telemarketing",
+      "spam": true
+    },
+    "+27115050000": {
+      "name": "Nimbus Collections",
+      "spam": true
+    },
+    "+27873500000": {
+      "name": "MiWay Insurance Sales",
+      "spam": true
+    },
+    "+27100010000": {
+      "name": "Blake & Associates Debt",
+      "spam": true
+    },
+    "+27112569000": {
+      "name": "Cartrack Sales Dept",
+      "spam": true
+    },
+    "+27861111011": {
+      "name": "African Bank Loans",
+      "spam": true
+    },
+    "+27118400000": {
+      "name": "DMC Debt Management",
+      "spam": true
+    },
+    "+27214018000": {
+      "name": "Media24 Subscriptions",
+      "spam": true
+    }
+  },
+  "safe_whitelist": {
+    "+27800007277": {
+      "name": "SARS Contact Centre",
+      "dept": "Gov"
+    },
+    "+27800601190": {
+      "name": "Dept of Home Affairs",
+      "dept": "Gov"
+    },
+    "+27800030007": {
+      "name": "Dept of Labour / UIF",
+      "dept": "Gov"
+    },
+    "+27113755911": {
+      "name": "City of Joburg Call Centre",
+      "dept": "Municipal"
+    },
+    "+27123931000": {
+      "name": "SAPS Head Office",
+      "dept": "Gov"
+    },
+    "+27800029999": {
+      "name": "Dept of Health Helpline",
+      "dept": "Gov"
+    }
+  }
+}

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>SpamBlock SA</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>My protection</header>
+
+  <div id="page-protect" class="page active">
+    <div class="shield-box">
+      <div class="shield" id="shield-icon"><svg viewBox="0 0 24 24" width="76" height="76" fill="#E3A419"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/></svg></div>
+      <div class="level-title">Level of protection <span id="level-label">Basic</span></div>
+      <div class="sub" id="level-desc">Blocking known SA spammers & Blacklist</div>
+    </div>
+    <div style="display:flex; justify-content:center; margin: 4px 0 14px;">
+      <div class="pill-toggle" style="width: 240px; margin: 0;">
+        <button onclick="setLevel('Off')" id="btn-Off">Off</button>
+        <button onclick="setLevel('Max')" id="btn-Max" class="active">Max Active</button>
+      </div>
+    </div>
+    <div class="alert-bar">
+      <span id="db-status" style="font-size:0.85rem;">SA Spam DB: Up to date</span>
+      <button class="btn-sm" onclick="syncDatabase()">Update</button>
+    </div>
+    
+    <div class="card" style="display:flex; justify-content:space-around; text-align:center; padding:12px;">
+      <div><div id="stat-blocked" style="font-size:1.3rem; font-weight:800; color:var(--marigold);">0</div>
+           <div style="font-size:0.75rem; color:var(--muted);">Calls Blocked</div></div>
+      <div><div id="stat-saved" style="font-size:1.3rem; font-weight:800; color:var(--marigold);">0m</div>
+           <div style="font-size:0.75rem; color:var(--muted);">Time Saved</div></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700; margin-bottom:6px;">Advanced Blocking</div>
+      <label class="row" style="font-size:0.85rem;"><span>Hidden / Private numbers</span>
+        <input type="checkbox" id="sw-hidden" onchange="toggleRule('blockHidden', this.checked)" /></label>
+      <label class="row" style="font-size:0.85rem;"><span>Foreign numbers (Non +27)</span>
+        <input type="checkbox" id="sw-foreign" onchange="toggleRule('blockForeign', this.checked)" /></label>
+      <label class="row" style="font-size:0.85rem;"><span>Numbers not in contacts</span>
+        <input type="checkbox" id="sw-contacts" onchange="toggleRule('contactsOnly', this.checked)" /></label>
+    </div>
+    <div class="card">
+      <div style="font-weight:700; margin-bottom:8px;">Test Caller ID & Blocker</div>
+      <input type="text" id="test-num" placeholder="e.g. 011 285 8004 or 0800 00 7277" />
+      <button class="btn-sm" style="width:100%; padding:10px;" onclick="runTest()">Simulate Incoming Call</button>
+      <div id="test-result" style="margin-top:10px; font-size:0.85rem; color:var(--marigold);"></div>
+    </div>
+  </div>
+
+  <div id="page-blacklist" class="page">
+    <div class="card">
+      <div style="font-weight:700; margin-bottom:8px;">Add to Blacklist</div>
+      <input type="text" id="bl-num" placeholder="Phone number (e.g. 011 555 1234)" />
+      <input type="text" id="bl-name" placeholder="Caller Name / Tag (Optional)" />
+      <label class="row" style="font-size:0.85rem;">
+        <span>Block all PBX extensions (last 3 digits)</span>
+        <input type="checkbox" id="bl-ext" checked />
+      </label>
+      <button class="btn-sm" style="width:100%; padding:10px;" onclick="addBlacklist()">Block Number</button>
+    </div>
+    <div id="blacklist-items"></div>
+  </div>
+
+  <div id="page-safe" class="page">
+    <div class="card">
+      <div style="font-weight:700; margin-bottom:4px;">SA Government & Essential Safe List</div>
+      <div class="sub" style="margin-bottom:0;">Always allowed to ring through</div>
+    </div>
+    <div id="safelist-items"></div>
+    <div class="card row" style="gap:10px;">
+      <button class="btn-sm" style="flex:1; padding:10px;" onclick="exportBackup()">Export JSON</button>
+      <button class="btn-sm" style="flex:1; padding:10px; background:#3B4060; color:#fff;" onclick="importBackup()">Import JSON</button>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="active" onclick="nav('protect', this)">🛡️ Blocking</button>
+    <button onclick="nav('blacklist', this)">🚫 Blacklist</button>
+    <button onclick="nav('safe', this)">🏛️ Safe List</button>
+  </nav>
+  <script src="js/app.js"></script>
+
+  <div id="update-modal" class="modal-bg" onclick="this.classList.remove('show')">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div style="text-align:right;"><button onclick="document.getElementById('update-modal').classList.remove('show')" style="background:none;border:none;color:#9BA1B9;font-size:1.3rem;">✕</button></div>
+      <svg viewBox="0 0 24 24" width="74" height="74" fill="#22C55E" style="filter:drop-shadow(0 6px 18px rgba(34,197,94,0.35));margin-bottom:12px;"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/></svg>
+      <div style="font-size:1.15rem; font-weight:700; margin-bottom:6px;">Spam protection updated!</div>
+      <div style="font-size:0.85rem; color:var(--muted);">SA Caller ID & prefix rules synced</div>
+    </div>
+  </div>
+</body>
+</html>
