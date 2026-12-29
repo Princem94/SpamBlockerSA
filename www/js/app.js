@@ -360,7 +360,7 @@ renderLists = function() {
     .map(([num, v]) => `<div class="card row"><div><div style="font-weight:700;color:var(--marigold);">${v.name}</div><div style="font-size:0.8rem;color:var(--muted);">${num} • ${v.dept}</div></div>${state.customSafe && state.customSafe[num] ? `<button class="btn btn-ghost" style="width:auto;padding:6px 12px;" onclick="removeCustomSafe('${num}')">Remove</button>` : `<span style="font-size:0.75rem;background:#1F2235;padding:4px 10px;border-radius:12px;">Protected</span>`}</div>`).join('');
   renderFishy();
 };
-window.addEventListener('load', () => { syncToAndroid(); renderFishy(); });
+window.addEventListener('load', () => { setTimeout(() => { syncToAndroid(); renderFishy(); }, 400); });
 
 let allPhoneContacts = [];
 function openMultiPicker() {
