@@ -47,3 +47,29 @@ input[type="checkbox"]:checked::after { background: var(--noctis); transform: tr
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
 header { padding-top: 24px; }
+
+select {
+  width: 100%;
+  background: #171928;
+  color: #F4F5F8;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 10px;
+  padding: 11px 12px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  outline: none;
+}
+select:focus { border-color: #E3A419; }
+
+.btn-gold {
+  width: 100%;
+  background: #E3A419;
+  color: #171928;
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
