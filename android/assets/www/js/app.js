@@ -276,6 +276,15 @@ function pickPhoneContact() {
   alert('Contact Picker opens your Android Phonebook once compiled into the APK.');
 }
 
+
+function normalizeSA(raw) {
+  let d = String(raw || '').replace(/[^0-9+]/g, '');
+  if (d.startsWith('0027')) d = '+27' + d.slice(4);
+  else if (d.startsWith('27') && d.length >= 11) d = '+' + d;
+  else if (d.startsWith('0') && d.length === 10) d = '+27' + d.slice(1);
+  return d;
+}
+
 function onContactPicked(name, rawNum) {
   const num = normalizeSA(rawNum);
   if (num) document.getElementById('safe-num').value = num;
