@@ -397,3 +397,36 @@ renderLists = function() {
   if (blBox) blBox.innerHTML = Object.entries(allSpam).map(([num, v]) =>
     `<div class="card row"><div><div style="font-weight:700;">${v.name || 'Blocked Caller'}</div><div style="font-size:0.8rem;color:var(--muted);">${num} • ${v.cat || 'Spam'}</div></div>${state.customSpam && state.customSpam[num] ? `<button class="btn btn-danger" style="width:auto;padding:6px 12px;" onclick="removeCustomSpam('${num}')">Remove</button>` : `<span style="font-size:0.74rem;background:#1F2235;color:#E3A419;padding:4px 10px;border-radius:12px;">Blocked DB</span>`}</div>`).join('');
 };
+
+window.addCustomSafe = function() {
+  const raw = document.getElementById('safe-num').value;
+  const num = normalizeSA(raw) || raw.replace(/[^0-9+]/g, '');
+  const name = document.getElementById('safe-name').value.trim() || 'Trusted Contact';
+  const dept = document.getElementById('safe-cat').value || 'Family and Friends';
+  if (!num) return;
+  state.customSafe = state.customSafe || {};
+  state.customSpam = state.customSpam || {};
+  state.customSafe[num] = { name: name, dept: dept };
+  delete state.customSpam[num];
+  document.getElementById('safe-num').value = '';
+  document.getElementById('safe-name').value = '';
+  try { localStorage.setItem('spamblock_sa_v1', JSON.stringify(state)); } catch(e) {}
+  syncToAndroid();
+  renderLists();
+};
+
+window.saveMultiContacts = function() {
+  const dept = document.getElementById('safe-cat').value || 'Family and Friends';
+  state.customSafe = state.customSafe || {};
+  state.customSpam = state.customSpam || {};
+  document.querySelectorAll('.mc-chk:checked').forEach(el => {
+    const num = normalizeSA(el.dataset.num) || String(el.dataset.num || '').replace(/[^0-9+]/g, '');
+    if (num) { state.customSafe[num] = { name: el.dataset.name || 'Trusted Contact', dept: dept }; delete state.customSpam[num]; }
+  });
+  document.getElementById('multi-picker-box').style.display = 'none';
+  try { localStorage.setItem('spamblock_sa_v1', JSON.stringify(state)); } catch(e) {}
+  syncToAndroid();
+  renderLists();
+};
+
+syncToAndroid();
