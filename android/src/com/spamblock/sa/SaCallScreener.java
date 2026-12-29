@@ -25,7 +25,7 @@ public class SaCallScreener extends CallScreeningService {
             return;
         }
         Uri handle = details.getHandle();
-        String num = normalizeSA(handle != null ? handle.getSchemeSpecificPart() : "");
+        String num = normalizeSA(handle != null ? Uri.decode(handle.getSchemeSpecificPart()) : "");
         SharedPreferences p = getSharedPreferences("SpamBlockPrefs", MODE_PRIVATE);
 
         try {
