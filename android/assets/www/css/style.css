@@ -45,3 +45,5 @@ input[type="checkbox"]:checked::after { background: var(--noctis); transform: tr
 .sheet { width: 100%; background: #23273D; border-radius: 24px 24px 0 0; padding: 28px 20px 36px; text-align: center;
   border-top: 1px solid rgba(255,255,255,0.08); animation: slideUp 0.25s ease-out; }
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+header { padding-top: 24px; }

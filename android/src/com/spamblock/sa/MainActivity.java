@@ -21,6 +21,14 @@ public class MainActivity extends Activity {
             public void syncRules(String json) {
                 getSharedPreferences("spamblock", MODE_PRIVATE).edit().putString("rules", json).apply();
             }
+            @JavascriptInterface
+            public String getLastBlocked() {
+                return getSharedPreferences("spamblock", MODE_PRIVATE).getString("last_blocked", "");
+            }
+            @JavascriptInterface
+            public void testOverlay(String style) {
+                SaCallScreener.showBannerStatic(MainActivity.this, "RCS Group Telemarketing", "+27 11 285 8000 • Suspected Spam", "full".equals(style));
+            }
         }, "AndroidBridge");
         wv.loadUrl("file:///android_asset/www/index.html");
         setContentView(wv);
