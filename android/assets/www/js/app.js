@@ -410,7 +410,7 @@ window.addCustomSafe = function() {
   delete state.customSpam[num];
   document.getElementById('safe-num').value = '';
   document.getElementById('safe-name').value = '';
-  try { localStorage.setItem('spamblock_sa_v1', JSON.stringify(state)); } catch(e) {}
+  try { localStorage.setItem('spamblock_sa', JSON.stringify(state)); } catch(e) {}
   syncToAndroid();
   renderLists();
 };
@@ -424,9 +424,43 @@ window.saveMultiContacts = function() {
     if (num) { state.customSafe[num] = { name: el.dataset.name || 'Trusted Contact', dept: dept }; delete state.customSpam[num]; }
   });
   document.getElementById('multi-picker-box').style.display = 'none';
-  try { localStorage.setItem('spamblock_sa_v1', JSON.stringify(state)); } catch(e) {}
+  try { localStorage.setItem('spamblock_sa', JSON.stringify(state)); } catch(e) {}
   syncToAndroid();
   renderLists();
 };
 
 syncToAndroid();
+
+(function auditWiring() {
+  const KEY = 'spamblock_sa';
+  function persistAll() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+    if (typeof syncToAndroid === 'function') syncToAndroid();
+  }
+
+  if (!state.displayStyle || state.displayStyle === 'popup') {
+    state.displayStyle = 'fullscreen';
+    persistAll();
+  }
+
+  const origSave = window.saveState;
+  window.saveState = function() {
+    if (origSave) origSave();
+    persistAll();
+  };
+
+  window.addEventListener('load', () => {
+    if (window.AndroidBridge && window.AndroidBridge.getLastBlocked) {
+      const raw = window.AndroidBridge.getLastBlocked();
+      if (raw && raw.includes('|')) {
+        const [num, reason] = raw.split('|');
+        const elNum = document.querySelector('#hero-num, .hero-num');
+        const elName = document.querySelector('#hero-name, .hero-name');
+        if (elNum) elNum.innerText = num + ' • Auto-rejected';
+        if (elName) elName.innerText = reason;
+      }
+    }
+    persistAll();
+    if (typeof renderLists === 'function') renderLists();
+  });
+})();
