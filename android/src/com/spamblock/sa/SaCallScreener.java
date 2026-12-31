@@ -1,64 +1,74 @@
 package com.spamblock.sa;
 
-import android.content.SharedPreferences;
+import android.content.*;
 import android.net.Uri;
 import android.os.Build;
-import android.telecom.Call;
-import android.telecom.CallScreeningService;
-import org.json.JSONArray;
-import org.json.JSONObject;
+import android.telecom.*;
+import org.json.*;
 
 public class SaCallScreener extends CallScreeningService {
-    private String normalizeSA(String raw) {
+    public static String normalizeSA(String raw) {
         if (raw == null) return "";
-        String d = raw.replaceAll("[^0-9+]", "");
+        String d = Uri.decode(raw).replaceAll("[^0-9+]", "");
         if (d.startsWith("0027")) return "+27" + d.substring(4);
         if (d.startsWith("27") && d.length() >= 11) return "+" + d;
         if (d.startsWith("0") && d.length() == 10) return "+27" + d.substring(1);
         return d;
     }
 
-    @Override
-    public void onScreenCall(Call.Details details) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && details.getCallDirection() != Call.Details.DIRECTION_INCOMING) {
-            respondToCall(details, new CallResponse.Builder().build());
-            return;
-        }
-        Uri handle = details.getHandle();
-        String num = normalizeSA(handle != null ? Uri.decode(handle.getSchemeSpecificPart()) : "");
-        SharedPreferences p = getSharedPreferences("SpamBlockPrefs", MODE_PRIVATE);
+    public static String evaluate(Context ctx, String rawHandle) {
+        SharedPreferences p = ctx.getSharedPreferences("SpamBlockPrefs", MODE_PRIVATE);
+        JSONObject rules;
+        try { rules = new JSONObject(p.getString("rules", "{}")); } catch (Exception e) { rules = new JSONObject(); }
+        if ("Off".equalsIgnoreCase(rules.optString("level", "Max"))) return null;
+
+        String num = normalizeSA(rawHandle);
+        if (num.isEmpty()) return rules.optBoolean("blockHidden", false) ? "Hidden / Private Number" : null;
 
         try {
             JSONArray safe = new JSONArray(p.getString("safe_list", "[]"));
-            for (int i = 0; i < safe.length(); i++) {
-                if (num.equals(safe.getString(i))) {
-                    respondToCall(details, new CallResponse.Builder().build());
-                    return;
-                }
-            }
+            for (int i = 0; i < safe.length(); i++) if (num.equals(normalizeSA(safe.optString(i)))) return null;
+        } catch (Exception ignored) {}
 
-            JSONObject rules = new JSONObject(p.getString("rules", "{}"));
-            boolean block = (num.isEmpty() && rules.optBoolean("privateNum", false)) ||
-                            ((num.startsWith("+2787") || num.startsWith("+27860")) && rules.optBoolean("voip087", true)) ||
-                            (num.startsWith("+2710") && rules.optBoolean("jhb010", false)) ||
-                            (!num.isEmpty() && !num.startsWith("+27") && num.startsWith("+") && rules.optBoolean("intl", true));
-
+        try {
             JSONArray spam = new JSONArray(p.getString("spam_list", "[]"));
-            String trunk = num.length() >= 9 ? num.substring(0, 9) : "";
             for (int i = 0; i < spam.length(); i++) {
-                String s = spam.getString(i);
-                if (num.equals(s) || (s.endsWith("*") && num.startsWith(s.substring(0, s.length() - 1)))) { block = true; break; }
-                if (!trunk.isEmpty() && s.startsWith(trunk) && !num.equals(s)) p.edit().putString("last_fishy", num).apply();
-            }
-
-            if (block) {
-                p.edit().putString("last_blocked", num.isEmpty() ? "Private / Unknown" : num)
-                        .putInt("blocked_count", p.getInt("blocked_count", 0) + 1).apply();
-                respondToCall(details, new CallResponse.Builder().setDisallowCall(true).setRejectCall(true).setSkipNotification(true).build());
-                return;
+                String s = normalizeSA(spam.optString(i));
+                if (s.isEmpty()) continue;
+                if (num.equals(s) || (s.endsWith("*") && num.startsWith(s.substring(0, s.length() - 1)))) return "Blacklisted Spam Number";
             }
         } catch (Exception ignored) {}
 
-        respondToCall(details, new CallResponse.Builder().build());
+        if (rules.optBoolean("voip087", true) && (num.startsWith("+2787") || num.startsWith("+27860") || num.startsWith("+27861"))) return "SA VoIP / Call Centre Trunk";
+        if (rules.optBoolean("jhb010", false) && num.startsWith("+2710")) return "JHB 010 Telemarketing Trunk";
+        if (rules.optBoolean("blockForeign", false) && num.startsWith("+") && !num.startsWith("+27")) return "Foreign Caller (Non +27)";
+        return null;
+    }
+
+    public static void recordAndAlert(Context ctx, String num, String reason) {
+        SharedPreferences p = ctx.getSharedPreferences("SpamBlockPrefs", MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        if (now - p.getLong("last_block_ts", 0L) > 5000L) {
+            p.edit().putString("last_blocked", (num.isEmpty() ? "Private Number" : num) + "|" + reason)
+             .putInt("blocked_count", p.getInt("blocked_count", 0) + 1).putLong("last_block_ts", now).apply();
+        }
+        Intent al = new Intent(ctx, SpamAlertActivity.class);
+        al.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+        al.putExtra("num", num.isEmpty() ? "Private Number" : num);
+        al.putExtra("reason", reason);
+        try { ctx.startActivity(al); } catch (Exception ignored) {}
+    }
+
+    @Override
+    public void onScreenCall(Call.Details details) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+        String raw = details.getHandle() != null ? details.getHandle().getSchemeSpecificPart() : "";
+        String reason = evaluate(this, raw);
+        CallResponse.Builder res = new CallResponse.Builder();
+        if (reason != null) {
+            res.setDisallowCall(true).setRejectCall(true).setSkipNotification(true);
+            recordAndAlert(this, normalizeSA(raw), reason);
+        }
+        respondToCall(details, res.build());
     }
 }
